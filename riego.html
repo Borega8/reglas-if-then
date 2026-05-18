@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Difuso de Riego Agrícola</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 20px 60px;
+}
+
+.container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 40px;
+    max-width: 960px;
+    width: 100%;
+}
+
+h1 {
+    text-align: center;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+    font-size: 26px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+/* ── INFO BADGES ── */
+.info-badges {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+.badge {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    text-align: center;
+}
+.badge span {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: #999;
+    margin-top: 2px;
+}
+
+/* ── INPUTS ── */
+.inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.input-card {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 22px;
+    border: 2px solid #e9ecef;
+}
+.input-card-title {
+    color: #666;
+    font-size: 13px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.slider-label { font-weight: 600; color: #333; font-size: 15px; }
+.value-display {
+    font-size: 28px;
+    font-weight: bold;
+    color: #e94560;
+    min-width: 60px;
+    text-align: right;
+}
+.value-unit { font-size: 13px; color: #888; }
+
+input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    background: #ddd;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #e94560;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(233,69,96,0.4);
+}
+
+.set-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 2px solid;
+    text-transform: uppercase;
+}
+
+/* ── ACTION BOX ── */
+.one-row {
+    grid-column: span 2;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.action-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 22px 24px;
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+.action-box h3 { font-size: 13px; text-transform: uppercase; opacity: 0.9; margin-bottom: 8px; }
+.action-box .action-text { font-size: 22px; font-weight: bold; }
+.action-box .action-detail { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+    border: none;
+    border-top: 2px dashed #e9ecef;
+    margin: 24px 0;
+}
+
+/* ── RULES ── */
+.section-title {
+    text-align: center;
+    color: #1a1a2e;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.section-sub {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.rules-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 0; }
+
+.rule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 13px;
+    transition: background 0.2s, border-color 0.25s, box-shadow 0.25s;
+    flex-wrap: wrap;
+}
+.rule-row.fired {
+    background: #667eea0d;
+    border-color: #667eea;
+    box-shadow: 0 2px 12px rgba(102,126,234,0.12);
+}
+.rule-num { font-size: 11px; font-weight: 700; color: #8d0b0b; min-width: 22px; }
+.kw-if   { color: #667eea; font-weight: 700; font-size: 12px; }
+.kw-and  { color: #191919;    font-size: 12px; }
+.kw-then { color: #764ba2; font-weight: 700; font-size: 12px; }
+.rule-tag {
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 2px solid;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.rule-mu { margin-left: auto; font-size: 12px; color: #999; white-space: nowrap; }
+.rule-mu strong { color: #27ae60; }
+.fired-badge {
+    font-size: 10px; font-weight: 700;
+    color: #667eea; letter-spacing: 1px;
+    opacity: 0; transition: opacity 0.25s; white-space: nowrap;
+}
+.rule-row.fired .fired-badge { opacity: 1; }
+.rule-desc {
+    width: 100%; font-size: 11px; color: #bbb;
+    padding-left: 30px; margin-top: 2px;
+}
+
+/* ── REFERENCE ── */
+.reference-section { margin-top: 0; }
+.ref-group-title {
+    text-align: center;
+    color: #888;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    margin-top: 20px;
+}
+.reference-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+}
+.reference-card {
+    border-radius: 12px; padding: 15px;
+    border: 2px solid; background: #f8f9fa;
+}
+.reference-card .ref-title {
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+}
+.ref-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.reference-card .ref-range {
+    font-size: 12px; color: #555; font-weight: 600;
+    margin-bottom: 8px; background: white;
+    border-radius: 6px; padding: 4px 8px; display: inline-block;
+}
+.reference-card .ref-actions { list-style: none; }
+.reference-card .ref-actions li {
+    font-size: 12px; color: #444;
+    padding: 4px 0; border-bottom: 1px solid #e9ecef;
+    display: flex; justify-content: space-between; gap: 6px; align-items: baseline;
+}
+.reference-card .ref-actions li:last-child { border-bottom: none; }
+.sub-range { color: #888; font-size: 11px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Control Difuso de Riego Agrícola</h1>
+
+    <div class="inputs-grid">
+        <article class="input-card">
+            <h3 class="input-card-title">Entrada 1 — Temperatura Ambiente</h3>
+            <section class="slider-row">
+                <span class="slider-label">Temperatura:</span>
+            </section>
+            <select id="tempSelect" style="width:100%;padding:12px;border-radius:10px;border:2px solid #e9ecef;font-size:15px;margin-bottom:14px;">
+                <option value="BAJA">Baja</option>
+                <option value="MEDIA" selected>Media</option>
+                <option value="ALTA">Alta</option>
+            </select>
+            <section class="set-chips">
+                <p class="chip" id="chip-t-0" style="color:#3498db;border-color:#3498db">Baja</p>
+                <p class="chip" id="chip-t-1" style="color:#f39c12;border-color:#f39c12">Media</p>
+                <p class="chip" id="chip-t-2" style="color:#e74c3c;border-color:#e74c3c">Alta</p>
+            </section>
+        </article>
+
+        <article class="input-card">
+            <h3 class="input-card-title">Entrada 2 — Humedad del Suelo</h3>
+            <section class="slider-row">
+                <span class="slider-label">Humedad:</span>
+            </section>
+            <select id="humSelect" style="width:100%;padding:12px;border-radius:10px;border:2px solid #e9ecef;font-size:15px;margin-bottom:14px;">
+                <option value="SECA">Seca</option>
+                <option value="OPTIMA" selected>Óptima</option>
+                <option value="SATURADA">Saturada</option>
+            </select>
+            <section class="set-chips">
+                <p class="chip" id="chip-h-0" style="color:#e74c3c;border-color:#e74c3c">Seca</p>
+                <p class="chip" id="chip-h-1" style="color:#27ae60;border-color:#27ae60">Óptima</p>
+                <p class="chip" id="chip-h-2" style="color:#3498db;border-color:#3498db">Saturada</p>
+            </section>
+        </article>
+    </div>
+
+    <section class="one-row">
+        <div class="action-box">
+            <h3>SALIDA</h3>
+            <div class="action-text" id="actionText"></div>
+        </div>
+
+        <div style="margin-bottom:24px;">
+            <h3 class="section-title">Base de Reglas IF-THEN</h3>
+            <div class="rules-grid" id="rulesGrid"></div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    const styles = {
+        T_BAJA: 'color:#3498db;border-color:#3498db55',
+        T_MEDIA: 'color:#f39c12;border-color:#f39c1255',
+        T_ALTA: 'color:#e74c3c;border-color:#e74c3c55',
+        H_SECA: 'color:#e74c3c;border-color:#e74c3c55',
+        H_OPTIMA: 'color:#27ae60;border-color:#27ae6055',
+        H_SATURADA: 'color:#3498db;border-color:#3498db55',
+        O_BAJO: 'color:#3498db;border-color:#3498db55',
+        O_MEDIO: 'color:#f39c12;border-color:#f39c1255',
+        O_ALTO: 'color:#e74c3c;border-color:#e74c3c55'
+    }
+
+    const rules = [
+        { t:'BAJA', h:'SECA', out:'MEDIO', styles: [styles.T_BAJA, styles.H_SECA, styles.O_MEDIO] },
+        { t:'BAJA', h:'OPTIMA', out:'BAJO', styles: [styles.T_BAJA, styles.H_OPTIMA, styles.O_BAJO] },
+        { t:'BAJA', h:'SATURADA', out:'BAJO', styles: [styles.T_BAJA, styles.H_SATURADA, styles.O_BAJO] },
+        { t:'MEDIA', h:'SECA', out:'ALTO', styles: [styles.T_MEDIA, styles.H_SECA, styles.O_ALTO] },
+        { t:'MEDIA', h:'OPTIMA', out:'MEDIO', styles: [styles.T_MEDIA, styles.H_OPTIMA, styles.O_MEDIO] },
+        { t:'MEDIA', h:'SATURADA', out:'BAJO', styles: [styles.T_MEDIA, styles.H_SATURADA, styles.O_BAJO] },
+        { t:'ALTA', h:'SECA', out:'ALTO', styles: [styles.T_ALTA, styles.H_SECA, styles.O_ALTO] },
+        { t:'ALTA', h:'OPTIMA', out:'ALTO', styles: [styles.T_ALTA, styles.H_OPTIMA, styles.O_ALTO] },
+        { t:'ALTA', h:'SATURADA', out:'MEDIO', styles: [styles.T_ALTA, styles.H_SATURADA, styles.O_MEDIO] }
+    ]
+
+    function buildRules(){
+        const grid = document.getElementById('rulesGrid')
+        rules.forEach((rule, index)=>{
+            const row=document.createElement('div')
+            row.className='rule-row'
+            row.id=`rule-${index}`
+            row.innerHTML=`
+                <span class="rule-num">#${index+1}</span>
+                <span class="kw-if">SI</span>
+                <span class="rule-tag" style="${rule.styles[0]}">${rule.t}</span>
+                <span class="kw-and">Y</span>
+                <span class="rule-tag" style="${rule.styles[1]}">${rule.h}</span>
+                <span class="kw-then">ENTONCES</span>
+                <span class="rule-tag" style="${rule.styles[2]}">${rule.out}</span>
+            `
+            grid.appendChild(row)
+        })
+    }
+
+    function update(){
+        const temp = document.getElementById('tempSelect').value
+        const hum = document.getElementById('humSelect').value
+
+        rules.forEach((rule, index)=>{
+            const active = rule.t === temp && rule.h === hum
+            document.getElementById(`rule-${index}`).classList.toggle('fired', active)
+
+            if(active){
+                document.getElementById('actionText').textContent = rule.out
+            }
+        })
+    }
+
+    buildRules()
+    document.getElementById('tempSelect').addEventListener('change', update)
+    document.getElementById('humSelect').addEventListener('change', update)
+    window.addEventListener('load', update)
+</script>
+</body>
+</html>
